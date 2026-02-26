@@ -1,0 +1,16 @@
+
+# 2026-02-25 15:47:08.684842
++Task: Add a "Clear Completed" button to remove all completed tasks at once
++
++Requirements:
++Currently users have to delete completed tasks one by one. Add a "Clear Completed" button that removes all tasks marked as done in a single click. Requirements: - Add a "Clear Completed" button that only appears when there is at least one completed task - Clicking the button should remove all completed tasks from the list - The button should be placed near the task list, below or above the existing task items - Use MUI Button component to match the existing UI style - The button should have a warning/error color to indicate it is a destructive action The app uses React with TypeScript and MUI. Tasks are stored in the UserContext. Look at how existing delete functionality works and follow the same pattern.
++
++Please implement the changes required to complete this task.
+
+# 2026-02-25 15:47:08.684974
++Task: Add a "Clear Completed" button to remove all completed tasks at once
++
++Requirements:
++Currently users have to delete completed tasks one by one. Add a "Clear Completed" button that removes all tasks marked as done in a single click. Requirements: - Add a "Clear Completed" button that only appears when there is at least one completed task - Clicking the button should remove all completed tasks from the list - The button should be placed near the task list, below or above the existing task items - Use MUI Button component to match the existing UI style - The button should have a warning/error color to indicate it is a destructive action The app uses React with TypeScript and MUI. Tasks are stored in the UserContext. Look at how existing delete functionality works and follow the same pattern.
++
++Please implement the changes required to complete this task.

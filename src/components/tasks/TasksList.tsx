@@ -9,6 +9,7 @@ import {
   RadioButtonChecked,
   MoreVert,
   MoveUpRounded,
+  ClearAll,
 } from "@mui/icons-material";
 import {
   Box,
@@ -107,6 +108,7 @@ export const TasksList: React.FC = () => {
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
 
   const [deleteSelectedOpen, setDeleteSelectedOpen] = useState<boolean>(false);
+  const [clearCompletedOpen, setClearCompletedOpen] = useState<boolean>(false);
   const [categories, setCategories] = useState<Category[] | undefined>(undefined);
   const [selectedCatId, setSelectedCatId] = useStorageState<UUID | undefined>(
     undefined,
@@ -131,6 +133,9 @@ export const TasksList: React.FC = () => {
       }),
     [],
   );
+
+  // Get completed tasks
+  const completedTasks = useMemo(() => user.tasks.filter((task) => task.done), [user.tasks]);
 
   // Handler for clicking the more options button in a task
   const handleClick = (event: React.MouseEvent<HTMLElement>, taskId: UUID) => {
@@ -252,6 +257,26 @@ export const TasksList: React.FC = () => {
       </div>,
     );
     setTaskToDelete(null);
+  };
+
+  const handleClearCompleted = () => {
+    const completedTaskIds = completedTasks.map((task) => task.id);
+
+    setUser((prevUser) => ({
+      ...prevUser,
+      tasks: prevUser.tasks.filter((task) => !task.done),
+      deletedTasks: [
+        ...(prevUser.deletedTasks || []),
+        ...completedTaskIds.filter((id) => !prevUser.deletedTasks?.includes(id)),
+      ],
+    }));
+
+    setClearCompletedOpen(false);
+    showToast(
+      <div>
+        Cleared {completedTasks.length} completed task{completedTasks.length > 1 ? "s" : ""}
+      </div>,
+    );
   };
 
   useEffect(() => {
@@ -544,6 +569,22 @@ export const TasksList: React.FC = () => {
             </Button>
           </TaskActionContainer>
         )}
+        {/* Clear Completed Button */}
+        {completedTasks.length > 0 && !moveMode && (
+          <Box sx={{ mb: "16px", display: "flex", justifyContent: "center" }}>
+            <Button
+              variant="contained"
+              color="error"
+              startIcon={<ClearAll />}
+              onClick={() => setClearCompletedOpen(true)}
+              sx={{
+                boxShadow: user.settings.enableGlow ? `0 0 18px -8px ${ColorPalette.red}` : "none",
+              }}
+            >
+              Clear Completed ({completedTasks.length})
+            </Button>
+          </Box>
+        )}
         {search && orderedTasks.length > 1 && user.tasks.length > 0 && (
           <div
             style={{
@@ -747,6 +788,32 @@ export const TasksList: React.FC = () => {
             color="error"
           >
             Delete
+          </DialogBtn>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={clearCompletedOpen}>
+        <CustomDialogTitle
+          title="Clear Completed Tasks"
+          subTitle={`Are you sure you want to delete all ${completedTasks.length} completed task${completedTasks.length > 1 ? "s" : ""}?`}
+          onClose={() => setClearCompletedOpen(false)}
+          icon={<ClearAll />}
+        />
+        <DialogContent translate="no">
+          {completedTasks.length > 0 && (
+            <div>
+              <strong>The following completed tasks will be deleted:</strong>
+              <br />
+              <br />
+              {listFormat.format(completedTasks.map((task) => task.name))}
+            </div>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <DialogBtn onClick={() => setClearCompletedOpen(false)} color="primary">
+            Cancel
+          </DialogBtn>
+          <DialogBtn onClick={handleClearCompleted} color="error">
+            <ClearAll /> &nbsp; Clear Completed
           </DialogBtn>
         </DialogActions>
       </Dialog>
